@@ -16,6 +16,7 @@ npm-debug.log*
 tmp/
 logs/
 screenshots/
+release/
 
 # OS & editor
 .DS_Store
