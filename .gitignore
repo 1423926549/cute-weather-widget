@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Frontend build
+dist/
+dist-ssr/
+*.local
+
+# Rust / Tauri build
+src-tauri/target/
+src-tauri/gen/
+
+# Logs & temp
+*.log
+npm-debug.log*
+tmp/
+logs/
+screenshots/
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Local secrets
+.env
+.env.*
+!.env.example
