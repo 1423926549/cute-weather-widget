@@ -1,0 +1,58 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify Tauri CLI
+        run: npx tauri --version
+
+      - name: Build and publish (Tauri)
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tauriScript: npx tauri
+          tagName: v__VERSION__
+          releaseName: "小云天气 v__VERSION__"
+          releaseBody: |
+            ## 小云天气 v__VERSION__
+
+            **小云天气（Cloudie）** 是一款软萌可爱的 Windows 桌面天气小组件，可贴合桌面壁纸常驻显示（按 `Win + D` 不最小化），并根据实时天气与昼夜变化自动切换小云宝装扮与天气动效。
+
+            ### 主要功能
+            - **软萌小云宝（Cloudie）**：支持晴天、晴夜、多云、阴天、雨天、雷雨、下雪、雾天 8 套天气×昼夜皮肤与粒子动效，点击小云宝可触发互动与暖心提示。
+            - **双形态展示**：默认精简卡片贴合桌面，展开可查看体感温度、湿度、风速、逐小时预报及未来 5 天预报。
+            - **免 API Key 实时天气**：接入 Open-Meteo，支持首次 IP 自动定位与中文城市搜索切换，定时静默刷新。
+            - **桌面固定与托盘管理**：支持拖动记忆位置、位置锁定、窗口层级切换（贴合桌面 / 始终置顶 / 普通窗口）、透明度调节及开机自启动。
+          releaseDraft: false
+          prerelease: false
+          args: ""
